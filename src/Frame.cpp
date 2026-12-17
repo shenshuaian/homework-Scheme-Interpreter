@@ -79,16 +79,28 @@ namespace Frame {
         parent=std::move(parent);
     }
 
-    Datum_Utility::Datum Env::get(int, int) const
+    Datum_Utility::Datum Env::get(int depth, int index) const
     {
         // TODO Evaluation: retrieve the binding at the lexical address.
-        throw std::logic_error("Runtime environment lookup is not implemented");
+        if(depth==0)
+        return values.at(index);
+        if(depth<0||!parent)
+        throw std::out_of_range("Invalid environment depth");
+        else
+        return parent->get(depth-1,index);
     }
 
-    void Env::set(int, int, Datum_Utility::Datum)
+    void Env::set(int depth, int index, Datum_Utility::Datum datum)
     {
         // TODO Evaluation: update the binding at the lexical address.
-        throw std::logic_error("Runtime environment assignment is not implemented");
+        if(depth==0)
+        {values[index]=std::move(datum);
+        return;
+        }
+        if(depth<0||!parent)
+        throw std::out_of_range("Invalid environment depth");
+        else
+        parent->set(depth-1,index,std::move(datum));
     }
 
     void Env::add(Datum_Utility::Datum datum)
